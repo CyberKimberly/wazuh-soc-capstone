@@ -1,0 +1,49 @@
+<!-- Meridian Capital custom Wazuh rules (Apex Shield SOC engagement, lab only) -->
+<!-- Location on the manager: /var/ossec/etc/rules/meridian_custom_rules.xml -->
+<group name="meridian_custom,">
+
+  <!-- Rule 1: SSH Brute Force - lower threshold for financial services -->
+  <rule id="100001" level="12" frequency="5" timeframe="60">
+    <if_matched_sid>5710</if_matched_sid>
+    <same_source_ip />
+    <description>Meridian: SSH brute force detected - $(srcip) attempting repeated authentication</description>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+    <group>authentication_failures,brute_force,</group>
+  </rule>
+
+  <!-- Rule 2: Windows failed logon spike - 3 failures in 30 seconds -->
+  <rule id="100002" level="12" frequency="3" timeframe="30">
+    <if_matched_sid>60122</if_matched_sid>
+    <same_field>win.eventdata.ipAddress</same_field>
+    <description>Meridian: Windows authentication failure spike from $(win.eventdata.ipAddress)</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>authentication_failures,windows_brute,</group>
+  </rule>
+
+  <!-- Rule 3: New local admin account - persistence indicator -->
+  <rule id="100003" level="14">
+    <if_sid>60154</if_sid>
+    <field name="win.system.eventID">^4732$</field>
+    <description>Meridian: Account added to local Administrators group - potential persistence</description>
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+    <group>account_management,persistence,</group>
+  </rule>
+
+  <!-- Rule 5: SSH brute force against a valid account (companion to Rule 1) -->
+  <rule id="100005" level="12" frequency="5" timeframe="60">
+    <if_matched_sid>5760</if_matched_sid>
+    <same_source_ip />
+    <description>Meridian: SSH brute force against a valid account - $(srcip) repeated authentication failures</description>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+    <group>authentication_failures,brute_force,</group>
+  </rule>
+
+</group>
